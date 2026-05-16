@@ -287,6 +287,7 @@ static int appleals_read_raw(struct iio_dev *iio_dev,
 			     int *val, int *val2, long mask)
 {
 	struct appleals_device *als_dev = iio_priv(iio_dev);
+	als_dev->iio_dev = iio_dev;
 	__s32 value;
 	int rc;
 
@@ -465,7 +466,7 @@ static void appleals_config_sensor(struct appleals_device *als_dev,
 
 static int appleals_config_iio(struct appleals_device *als_dev)
 {
-	struct iio_dev *iio_dev = iio_priv_to_dev(als_dev);
+	struct iio_dev *iio_dev = als_dev->iio_dev;
 	struct iio_trigger *iio_trig;
 	struct device *parent = &als_dev->hid_dev->dev;
 	int rc;
@@ -487,7 +488,7 @@ static int appleals_config_iio(struct appleals_device *als_dev)
 	}
 
 	iio_trig = devm_iio_trigger_alloc(parent, "%s-dev%d", iio_dev->name,
-					  iio_dev->id);
+					  0);
 	if (!iio_trig)
 		return -ENOMEM;
 
